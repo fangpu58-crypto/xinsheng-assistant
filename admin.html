@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<title>新生助手 · 管理后台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--primary:#667eea;--primary-dark:#764ba2;--bg:#f0f2f5;--card:#fff;--text:#333;--text-light:#666;--text-muted:#999;--border:#e8e8e8;--shadow:0 2px 8px rgba(0,0,0,.06);--radius:12px;--danger:#e74c3c;--success:#27ae60;--warning:#f39c12}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+
+/* Lock Screen */
+.lock-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:linear-gradient(135deg,var(--primary),var(--primary-dark))}
+.lock-screen h2{color:#fff;font-size:20px;margin-bottom:6px}
+.lock-screen p{color:rgba(255,255,255,.7);font-size:13px;margin-bottom:24px}
+.lock-input{width:260px;padding:12px 16px;border:2px solid rgba(255,255,255,.3);border-radius:25px;background:rgba(255,255,255,.15);color:#fff;font-size:15px;text-align:center;outline:none;backdrop-filter:blur(10px)}
+.lock-input::placeholder{color:rgba(255,255,255,.5)}
+.lock-input:focus{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.2)}
+.lock-btn{margin-top:16px;padding:12px 40px;border:none;border-radius:25px;background:#fff;color:var(--primary);font-size:15px;font-weight:600;cursor:pointer}
+.lock-btn:active{opacity:.8}
+.lock-error{color:#ffe0e0;font-size:12px;margin-top:10px;display:none}
+
+/* Admin Panel */
+.admin-panel{display:none;padding-bottom:80px}
+.admin-header{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:100}
+.admin-header h1{font-size:17px;font-weight:600}
+.admin-header p{font-size:11px;opacity:.7;margin-top:3px}
+
+/* Tabs */
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:52px;z-index:99;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{flex:1;min-width:0;padding:12px 8px;text-align:center;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+/* Content */
+.tab-content{display:none;padding:12px}
+.tab-content.active{display:block}
+
+/* Cards */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.card-title{font-size:14px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* Form Elements */
+.form-group{margin-bottom:12px}
+.form-label{font-size:12px;font-weight:600;color:var(--text-light);margin-bottom:5px;display:block}
+.form-input,.form-textarea{width:100%;padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;font-family:inherit;outline:none;transition:border-color .2s;background:#fafafa}
+.form-input:focus,.form-textarea:focus{border-color:var(--primary);background:#fff}
+.form-textarea{min-height:100px;resize:vertical;line-height:1.6}
+.form-hint{font-size:11px;color:var(--text-muted);margin-top:4px}
+
+/* Buttons */
+.btn{padding:10px 20px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-warning{background:var(--warning);color:#fff}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:6px}
+.btn-block{width:100%;display:block}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+/* KB Entry */
+.kb-entry{background:#f8f9fa;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+.kb-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kb-label{font-size:13px;font-weight:600;color:var(--primary)}
+.kb-actions{display:flex;gap:6px}
+.kb-keys{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.kb-key{background:#e8ecf1;padding:2px 8px;border-radius:10px;font-size:11px;color:var(--text-light)}
+
+/* Toast */
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-100px);background:#333;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:9999;transition:transform .3s ease;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+
+/* Preview */
+.preview-bubble{background:#f0f1f3;padding:12px;border-radius:10px;font-size:13px;line-height:1.7;color:var(--text);max-height:300px;overflow-y:auto}
+.preview-bubble strong{color:var(--primary)}
+
+/* Data Management */
+.data-section{background:#f8f9fa;border-radius:10px;padding:14px;margin-bottom:12px}
+.data-section h4{font-size:13px;margin-bottom:8px;color:var(--text)}
+.data-section p{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+
+/* Status Badge */
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.status-badge.ok{background:#e8f5e9;color:#2e7d32}
+.status-badge.modified{background:#fff3e0;color:#e65100}
+
+/* Responsive */
+@media(min-width:500px){
+  .tab-content{max-width:600px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+
+<!-- Lock Screen -->
+<div class="lock-screen" id="lockScreen">
+  <h2>🔐 管理后台</h2>
+  <p>武昌首义学院新生助手</p>
+  <input type="password" class="lock-input" id="pwdInput" placeholder="请输入管理密码" autocomplete="off">
+  <button class="lock-btn" onclick="unlock()">进入管理</button>
+  <div class="lock-error" id="lockError">密码错误，请重试</div>
+</div>
+
+<!-- Admin Panel -->
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-header">
+    <h1>⚙️ 新生助手管理后台</h1>
+    <p>编辑后记得保存 · 修改仅在当前设备生效</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="kb" onclick="switchTab('kb')">📝 知识库</div>
+    <div class="tab" data-tab="contact" onclick="switchTab('contact')">📞 联系方式</div>
+    <div class="tab" data-tab="footer" onclick="switchTab('footer')">🔧 页脚</div>
+    <div class="tab" data-tab="data" onclick="switchTab('data')">💾 数据</div>
+  </div>
+
+  <!-- Tab: Knowledge Base -->
+  <div class="tab-content active" id="tab-kb">
+    <div class="card">
+      <div class="card-title">
+        📝 知识库管理
+        <span class="status-badge ok" id="kbStatus">默认数据</span>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">
+        编辑每个问答的内容，关键词用于匹配用户提问（多个关键词用逗号分隔）
+      </p>
+      <div id="kbList"></div>
+      <button class="btn btn-primary btn-block" onclick="addKBEntry()" style="margin-top:10px">+ 添加新问答</button>
+    </div>
+    <button class="btn btn-success btn-block" onclick="saveAll()" style="margin-top:8px">💾 保存所有修改</button>
+  </div>
+
+  <!-- Tab: Contact -->
+  <div class="tab-content" id="tab-contact">
+    <div class="card">
+      <div class="card-title">📞 联系方式编辑</div>
+      <div class="form-group">
+        <label class="form-label">红叶学长联系方式</label>
+        <input type="text" class="form-input" id="contactHelper" placeholder="如：微信/手机：18827220501">
+      </div>
+      <div class="form-group">
+        <label class="form-label">红叶学长名称</label>
+        <input type="text" class="form-input" id="contactHelperName" placeholder="如：红叶学长志愿者">
+      </div>
+      <div class="form-group">
+        <label class="form-label">官方微信信息</label>
+        <input type="text" class="form-input" id="contactWechat" placeholder="如：武昌首义学院官方公众号">
+      </div>
+      <div class="form-group">
+        <label class="form-label">联系方式 AI回答内容（支持HTML）</label>
+        <textarea class="form-textarea" id="contactAnswer" rows="8" placeholder="用户点击"联系方式"按钮时的AI回答内容"></textarea>
+        <div class="form-hint">支持HTML标签，如 &lt;strong&gt;加粗&lt;/strong&gt; &lt;br&gt;换行</div>
+      </div>
+      <button class="btn btn-success btn-block" onclick="saveContact()">💾 保存联系方式</button>
+    </div>
+  </div>
+
+  <!-- Tab: Footer -->
+  <div class="tab-content" id="tab-footer">
+    <div class="card">
+      <div class="card-title">🔧 页脚与其他设置</div>
+      <div class="form-group">
+        <label class="form-label">页脚文字</label>
+        <input type="text" class="form-input" id="footerText" placeholder="如：以上信息来源于学校官方发布">
+      </div>
+      <div class="form-group">
+        <label class="form-label">默认回复（无法匹配时）</label>
+        <textarea class="form-textarea" id="defaultResponse" rows="4" placeholder="当AI无法回答时显示的内容"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">欢迎语</label>
+        <textarea class="form-textarea" id="greetingResponse" rows="4" placeholder="用户说"你好"时的回复"></textarea>
+      </div>
+      <button class="btn btn-success btn-block" onclick="saveFooter()">💾 保存设置</button>
+    </div>
+  </div>
+
+  <!-- Tab: Data -->
+  <div class="tab-content" id="tab-data">
+    <div class="card">
+      <div class="card-title">💾 数据管理</div>
+      <div class="data-section">
+        <h4>📤 导出数据</h4>
+        <p>将所有编辑过的内容导出为JSON文件，可用于备份或迁移</p>
+        <button class="btn btn-primary" onclick="exportData()">导出JSON</button>
+      </div>
+      <div class="data-section">
+        <h4>📥 导入数据</h4>
+        <p>从JSON文件导入数据（会覆盖当前所有设置）</p>
+        <input type="file" id="importFile" accept=".json" style="font-size:12px;margin-bottom:8px">
+        <br><button class="btn btn-warning" onclick="importData()">导入JSON</button>
+      </div>
+      <div class="data-section">
+        <h4>🔄 重置数据</h4>
+        <p>恢复所有内容为初始默认值（不可撤销！）</p>
+        <button class="btn btn-danger" onclick="resetData()">恢复默认</button>
+      </div>
+      <div class="data-section">
+        <h4>🔗 相关链接</h4>
+        <p><a href="index.html" style="color:var(--primary)">打开主页面</a></p>
+        <p style="margin-top:4px"><a href="https://wsyu2024hy.github.io/xinsheng-assistant/" style="color:var(--primary)">线上地址</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Default Data =====
+const DEFAULT_KB = [
+  { id:1, label:'报到材料', icon:'📋', keys:['报到','材料','带什么','准备','清单','档案','证件','通知书'], answer:'<strong>📋 报到材料清单</strong><br><br><strong>必带核心材料：</strong><br>• 录取通知书原件 + 高考准考证<br>• 身份证原件及复印件 6 份<br>• 户口本本人页+户主页复印件 3 份<br>• 高中纸质档案（<b>严禁拆封</b>）<br>• 党团关系材料（建议提前在"智慧团建"完成线上转出）<br>• 一寸/二寸证件照各 10-20 张（白底蓝底都要）<br>• 学校随录取通知书发放的银行卡（到校后激活）<br>• 少量现金 200-500 元备用<br><br><strong>按需携带：</strong>助学贷款回执、困难证明、户口迁移证（自愿）<br>⚠️ 档案只能本人携带或EMS邮寄到校档案馆，禁止个人邮寄其他快递。' },
+  { id:2, label:'军训安排', icon:'🎖️', keys:['军训','训练','防晒','晒','教官','队列','服装','分列式'], answer:'<strong>🎖️ 军训安排</strong><br><br>军训约 <strong>2 周</strong>（参考往年约14天），内容包括：<br>• 队列训练（立正、齐步、正步等）<br>• 体能训练（晨跑、俯卧撑等）<br>• 内务整理（叠被子等规范）<br>• 军事理论课<br>• 分列式/汇报表演<br><br><strong>必备物品：</strong><br>🧴 防晒霜 SPF50+（每2小时补涂）<br>👟 鞋垫 2-3 副（军训鞋偏硬）<br>💧 大容量水杯 1000ml+<br>💊 藿香正气水、创可贴<br>👕 白色衬衣（开学典礼用）<br><br>💡 有头晕胸闷等中暑症状立即报告教官，不要硬撑！军训服装校内统一发放。' },
+  { id:3, label:'宿舍条件', icon:'🏠', keys:['宿舍','住宿','房间','几人间','床','空调','独卫','洗衣','热水','电器'], answer:'<strong>🏠 宿舍条件</strong><br><br><strong>4人间 · 上床下桌</strong>，两个校区均为标准配置：<br><br>✅ 空调 ✅ 独立卫生间<br>✅ 热水淋浴 ✅ 独立阳台<br>✅ 宽带网接口 ✅ 公共吹风机<br>✅ 自助洗衣机 ✅ 冷热直饮机<br>✅ 嘉鱼校区配有智能外卖柜<br><br>💰 住宿费：1560元/年 + 空调费120元/年 = <strong>1680元/年</strong><br><br>⚠️ <strong>违禁电器</strong>（查到没收+处分）：电煮锅、热得快、电暖炉、电热毯、大功率吹风机等。' },
+  { id:4, label:'学费标准', icon:'💰', keys:['学费','多少钱','费用','收费','缴费','学费多少','住宿费'], answer:'<strong>💰 学费标准（2026年最新）</strong><br><br><strong>本科（三档）：</strong><br>• <strong>22,800元</strong>：普通文理/经管/法学/教育类<br>• <strong>25,800元</strong>：热门工科/ACCA方向<br>• <strong>26,800元</strong>：校企合作/艺术类（如计算机华为合作、人工智能精英班）<br><br><strong>专科（四档）：</strong>12,800 ~ 16,800元/年<br><br><strong>住宿费：</strong>1,680元/年<br>另有代收费（教材、体检、医保、军训服装等），按实结算。<br><br>💡 学费虽比公办高，但学校资助体系完善，详见"奖助学金"。' },
+  { id:5, label:'奖助学金', icon:'🏆', keys:['奖学金','助学金','贷款','助学','资助','勤工俭学','绿色通道','困难'], answer:'<strong>🏆 奖助学金体系</strong><br><br>学校建有"奖、贷、助、补、勤、减"<strong>六位一体资助体系</strong>：<br><br>🏅 国家奖学金 <strong>10,000元</strong>/年<br>🏅 国家励志奖学金 <strong>6,000元</strong>/年（大二起申请）<br>💰 国家助学金 <strong>2,600-4,800元</strong>/年<br>🏦 助学贷款最高 <strong>20,000元</strong>/年<br>📋 勤工助学 · 困难补助 · 学费减免<br>🚪 绿色通道：先入学后缴费<br><br>💡 大一入学即可申请助学金！<strong>不会让任何学生因家庭经济困难而无法入学。</strong>' },
+  { id:6, label:'交通指南', icon:'🚌', keys:['交通','怎么去','路线','地铁','火车站','机场','公交','嘉鱼','直通车','大巴'], answer:'<strong>🚌 交通指南</strong><br><br><strong>🏫 武昌校区</strong>（地铁7号线·湖工大站A出口步行500米）<br>• 武昌火车站 → 7号线直达 <strong>15分钟</strong><br>• 武汉火车站 → 4号线转7号线 <strong>40分钟</strong><br>• 汉口火车站 → 2号线转7号线 <strong>40分钟</strong><br>• 天河机场 → 2号线转7号线 <strong>约1小时20分</strong><br>公交：570/587/901/916/72/74/817路<br><br><strong>🏫 嘉鱼校区</strong>（咸宁市嘉鱼县诗经大道99号）<br>• 🚌 学校在武昌/汉口/武汉火车站设<strong>迎新直通车</strong><br>• 🚗 自行前往：武深高速 → 嘉鱼东出口<br>• 🚌 公共交通：宏基/傅家坡客运站 → 嘉鱼 → 打车到校<br>校内配有免费摆渡车和共享电动车。' },
+  { id:7, label:'转专业', icon:'🔄', keys:['转专业','换专业','改专业','调剂'], answer:'<strong>🔄 转专业政策</strong><br><br>• 本科：<strong>2次机会</strong>（第1学期末 / 第4学期末）<br>• 专科：<strong>1次机会</strong>（第1学期末）<br>• 各专业转出人数<strong>不设比例限制</strong><br>• ⚠️ 艺术类 ↔ 非艺术类 <strong>不能互转</strong><br><br>💡 学校还实行主辅修制度，开设微专业。<br>转专业不设转出门槛是学校的一大优势，但转入热门专业可能有竞争，建议大一认真学习！' },
+  { id:8, label:'校园生活', icon:'🌳', keys:['校园生活','食堂','吃饭','快递','超市','图书馆','社团','生活','医疗','校医院','餐厅'], answer:'<strong>🌳 校园生活</strong><br><br>🍽️ <strong>食堂</strong>：多个食堂，首创"森林餐厅"，菜品丰富价格实惠<br>📦 <strong>快递</strong>：两校区均有快递驿站，嘉鱼有智能外卖柜<br>🛒 <strong>超市</strong>：校内校园超市，日用品到校买即可<br>📚 <strong>图书馆</strong>：藏书 229万册，电子图书 300万册<br>🏃 <strong>运动场</strong>：嘉鱼基地配大型体育运动场<br>🎭 <strong>社团</strong>：众多社团，涵盖学术/文艺/体育/公益<br>🌲 <strong>环境</strong>：绿化率 70%+，林秀花香<br>🏥 <strong>校医院</strong>：提供基本医疗保障' },
+  { id:9, label:'常见问题', icon:'❓', keys:['faq','常见问题','户口','考研','电脑','外语','英语','辅修','报到流程','不能按时','入伍','校区区别'], answer:'<strong>❓ 常见问题速览</strong><br><br><strong>Q: 大一在哪读？</strong><br>本科大一在嘉鱼基地，大二回武昌校区；专科全程在嘉鱼。<br><br><strong>Q: 户口要迁吗？</strong><br>自愿！仅新生报到时可转入，在校期间不得迁出（除毕业/退学/转学）。<br><br><strong>Q: 有外语要求吗？</strong><br>进校后均以英语为第一外语安排教学。<br><br><strong>Q: 能考研吗？</strong><br>可以！与国家计划内其他高校毕业享受相同待遇。<br><br><strong>Q: 能带电脑吗？</strong><br>可以！电脑是学习必备工具，禁用违规大功率电器即可。<br><br><strong>Q: 不能按时报到？</strong><br>须书面请假，经学院+招生办+教务处批准，假期不超过两周，否则视为放弃入学资格。<br><br>💡 更多问题可直接输入关键词问我~' },
+  { id:10, label:'联系方式', icon:'📞', keys:['联系','电话','地址','在哪','位置','网站','网址','招生办'], answer:'<strong>📞 联系方式</strong><br><br><strong>🏫 武昌校区</strong><br>📍 武汉市洪山区南李路22号<br><br><strong>🏫 嘉鱼教学改革基地</strong><br>📍 咸宁市嘉鱼县诗经大道99号<br><br>📞 招生咨询电话：<br>• 027-88426116<br>• 027-88023266<br>• 027-88023866<br><br>💬 招生咨询QQ：800121118<br><br><strong>🎓 红叶学长志愿者</strong><br>📱 微信/手机：<strong>18827220501</strong><br><br>🌐 学校网址：www.wsyu.edu.cn<br>🌐 招生网：zs.wsyu.edu.cn' }
+];
+
+const DEFAULT_CONTACT = {
+  helper: '微信/手机：18827220501',
+  helperName: '红叶学长志愿者',
+  wechat: '武昌首义学院官方公众号'
+};
+
+const DEFAULT_FOOTER = {
+  footerText: '以上信息来源于学校官方发布，具体以学校最新通知为准',
+  defaultResponse: '我暂时不太理解你的问题 😅<br><br>试试点击下方的快捷按钮，或者换个方式问我，比如：<br>• "要带什么材料"<br>• "军训要准备什么"<br>• "宿舍怎么样"<br>• "学费多少"',
+  greetingResponse: '你好呀！我是首义学院2026新生助手 🎓<br><br>我可以帮你解答入学相关的各种问题，包括报到材料、军训、宿舍、学费、交通等等。<br><br>直接输入问题，或者点击下方的快捷按钮吧！'
+};
+
+// ===== Password =====
+const ADMIN_PWD = 'wsyu2026';
+
+function unlock() {
+  const pwd = document.getElementById('pwdInput').value;
+  if (pwd === ADMIN_PWD) {
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    loadAllData();
+  } else {
+    document.getElementById('lockError').style.display = 'block';
+    setTimeout(() => document.getElementById('lockError').style.display = 'none', 2000);
+  }
+}
+document.getElementById('pwdInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') unlock();
+});
+
+// ===== Toast =====
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type || '') + ' show';
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+// ===== Tabs =====
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + name));
+}
+
+// ===== Data Load/Save =====
+function loadKB() {
+  try {
+    const saved = localStorage.getItem('wsyu_kb');
+    return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_KB));
+  } catch(e) { return JSON.parse(JSON.stringify(DEFAULT_KB)); }
+}
+function loadContact() {
+  try {
+    const saved = localStorage.getItem('wsyu_contact');
+    return saved ? JSON.parse(saved) : { ...DEFAULT_CONTACT };
+  } catch(e) { return { ...DEFAULT_CONTACT }; }
+}
+function loadFooter() {
+  try {
+    const saved = localStorage.getItem('wsyu_footer');
+    return saved ? JSON.parse(saved) : { ...DEFAULT_FOOTER };
+  } catch(e) { return { ...DEFAULT_FOOTER }; }
+}
+
+function loadAllData() {
+  renderKBList();
+  const contact = loadContact();
+  document.getElementById('contactHelper').value = contact.helper || '';
+  document.getElementById('contactHelperName').value = contact.helperName || '';
+  document.getElementById('contactWechat').value = contact.wechat || '';
+  // Load contact answer from KB entry with id=10
+  const kb = loadKB();
+  const contactEntry = kb.find(e => e.id === 10);
+  if (contactEntry) document.getElementById('contactAnswer').value = contactEntry.answer || '';
+  const footer = loadFooter();
+  document.getElementById('footerText').value = footer.footerText || '';
+  document.getElementById('defaultResponse').value = footer.defaultResponse || '';
+  document.getElementById('greetingResponse').value = footer.greetingResponse || '';
+  updateKBStatus();
+}
+
+// ===== KB Management =====
+function renderKBList() {
+  const kb = loadKB();
+  const list = document.getElementById('kbList');
+  list.innerHTML = '';
+  kb.forEach((entry, idx) => {
+    const div = document.createElement('div');
+    div.className = 'kb-entry';
+    div.id = 'kb-entry-' + entry.id;
+    div.innerHTML = `
+      <div class="kb-header">
+        <span class="kb-label">${entry.icon || '📌'} ${entry.label || '未命名'}</span>
+        <div class="kb-actions">
+          <button class="btn btn-outline btn-sm" onclick="togglePreview(${entry.id})">预览</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteKBEntry(${entry.id})">删除</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">标题（按钮显示名）</label>
+        <input type="text" class="form-input kb-title" value="${escapeAttr(entry.label || '')}" data-id="${entry.id}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">图标 Emoji</label>
+        <input type="text" class="form-input kb-icon" value="${escapeAttr(entry.icon || '')}" data-id="${entry.id}" style="width:60px">
+      </div>
+      <div class="form-group">
+        <label class="form-label">关键词（逗号分隔）</label>
+        <input type="text" class="form-input kb-keys-input" value="${escapeAttr((entry.keys || []).join('，'))}" data-id="${entry.id}">
+        <div class="form-hint">用户输入包含这些关键词时触发此回答</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">回答内容（支持HTML）</label>
+        <textarea class="form-textarea kb-answer" rows="6" data-id="${entry.id}">${entry.answer || ''}</textarea>
+      </div>
+      <div class="preview-bubble" id="preview-${entry.id}" style="display:none"></div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function escapeAttr(s) { return s.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function togglePreview(id) {
+  const el = document.getElementById('preview-' + id);
+  if (el.style.display === 'none') {
+    const textarea = el.previousElementSibling;
+    el.innerHTML = textarea.value;
+    el.style.display = 'block';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function addKBEntry() {
+  const kb = loadKB();
+  const maxId = kb.reduce((max, e) => Math.max(max, e.id || 0), 0);
+  kb.push({ id: maxId + 1, label: '新问答', icon: '📌', keys: [], answer: '' });
+  localStorage.setItem('wsyu_kb', JSON.stringify(kb));
+  renderKBList();
+  updateKBStatus();
+  showToast('已添加新问答，请编辑内容', 'success');
+  // Scroll to bottom
+  const list = document.getElementById('kbList');
+  list.lastElementChild.scrollIntoView({ behavior: 'smooth' });
+}
+
+function deleteKBEntry(id) {
+  if (!confirm('确定删除这条问答吗？')) return;
+  let kb = loadKB();
+  kb = kb.filter(e => e.id !== id);
+  localStorage.setItem('wsyu_kb', JSON.stringify(kb));
+  renderKBList();
+  updateKBStatus();
+  showToast('已删除', 'success');
+}
+
+function saveAll() {
+  // Collect all KB data from form
+  const kb = loadKB();
+  const titles = document.querySelectorAll('.kb-title');
+  const icons = document.querySelectorAll('.kb-icon');
+  const keysInputs = document.querySelectorAll('.kb-keys-input');
+  const answers = document.querySelectorAll('.kb-answer');
+
+  titles.forEach(input => {
+    const id = parseInt(input.dataset.id);
+    const entry = kb.find(e => e.id === id);
+    if (entry) {
+      entry.label = input.value;
+    }
+  });
+  icons.forEach(input => {
+    const id = parseInt(input.dataset.id);
+    const entry = kb.find(e => e.id === id);
+    if (entry) entry.icon = input.value;
+  });
+  keysInputs.forEach(input => {
+    const id = parseInt(input.dataset.id);
+    const entry = kb.find(e => e.id === id);
+    if (entry) {
+      entry.keys = input.value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    }
+  });
+  answers.forEach(textarea => {
+    const id = parseInt(textarea.dataset.id);
+    const entry = kb.find(e => e.id === id);
+    if (entry) entry.answer = textarea.value;
+  });
+
+  localStorage.setItem('wsyu_kb', JSON.stringify(kb));
+  updateKBStatus();
+  showToast('所有修改已保存！', 'success');
+}
+
+function updateKBStatus() {
+  const status = document.getElementById('kbStatus');
+  const saved = localStorage.getItem('wsyu_kb');
+  if (saved) {
+    status.textContent = '已自定义';
+    status.className = 'status-badge modified';
+  } else {
+    status.textContent = '默认数据';
+    status.className = 'status-badge ok';
+  }
+}
+
+// ===== Contact =====
+function saveContact() {
+  const contact = {
+    helper: document.getElementById('contactHelper').value,
+    helperName: document.getElementById('contactHelperName').value,
+    wechat: document.getElementById('contactWechat').value
+  };
+  localStorage.setItem('wsyu_contact', JSON.stringify(contact));
+
+  // Also update KB entry 10 answer
+  const answerText = document.getElementById('contactAnswer').value;
+  const kb = loadKB();
+  const entry = kb.find(e => e.id === 10);
+  if (entry) {
+    entry.answer = answerText;
+    localStorage.setItem('wsyu_kb', JSON.stringify(kb));
+  }
+
+  showToast('联系方式已保存！', 'success');
+}
+
+// ===== Footer =====
+function saveFooter() {
+  const footer = {
+    footerText: document.getElementById('footerText').value,
+    defaultResponse: document.getElementById('defaultResponse').value,
+    greetingResponse: document.getElementById('greetingResponse').value
+  };
+  localStorage.setItem('wsyu_footer', JSON.stringify(footer));
+  showToast('设置已保存！', 'success');
+}
+
+// ===== Data Import/Export =====
+function exportData() {
+  const data = {
+    version: 1,
+    exportTime: new Date().toISOString(),
+    kb: loadKB(),
+    contact: loadContact(),
+    footer: loadFooter()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '新生助手数据备份_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('数据已导出', 'success');
+}
+
+function importData() {
+  const file = document.getElementById('importFile').files[0];
+  if (!file) { showToast('请先选择文件', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.kb) localStorage.setItem('wsyu_kb', JSON.stringify(data.kb));
+      if (data.contact) localStorage.setItem('wsyu_contact', JSON.stringify(data.contact));
+      if (data.footer) localStorage.setItem('wsyu_footer', JSON.stringify(data.footer));
+      loadAllData();
+      showToast('数据导入成功！', 'success');
+    } catch(err) {
+      showToast('文件格式错误', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetData() {
+  if (!confirm('确定要恢复所有默认数据吗？你的所有修改将丢失！')) return;
+  if (!confirm('再次确认：此操作不可撤销！')) return;
+  localStorage.removeItem('wsyu_kb');
+  localStorage.removeItem('wsyu_contact');
+  localStorage.removeItem('wsyu_footer');
+  loadAllData();
+  showToast('已恢复默认数据', 'success');
+}
+
+// Auto-detect if already unlocked
+if (sessionStorage.getItem('wsyu_admin_unlocked') === '1') {
+  document.getElementById('lockScreen').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  loadAllData();
+}
+// Mark as unlocked after successful unlock
+const origUnlock = unlock;
+unlock = function() {
+  const pwd = document.getElementById('pwdInput').value;
+  if (pwd === ADMIN_PWD) {
+    sessionStorage.setItem('wsyu_admin_unlocked', '1');
+  }
+  origUnlock();
+};
+</script>
+</body>
+</html>
