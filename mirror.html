@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>新生助手 - 加载中</title>
+<style>
+body{display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;font-family:-apple-system,sans-serif;background:#f0f2f5}
+.loader{text-align:center}
+.spinner{width:40px;height:40px;border:3px solid #e0e0e0;border-top-color:#667eea;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+p{color:#666;font-size:14px}
+.error{color:#e74c3c;font-size:13px;margin-top:12px;display:none}
+</style></head><body>
+<div class="loader">
+  <div class="spinner"></div>
+  <p>正在加载新生助手...</p>
+  <p class="error" id="errMsg"></p>
+</div>
+<script>
+const sources = [
+  'https://raw.githubusercontent.com/wsyu2024hy/xinsheng-assistant/main/index.html',
+  'https://cdn.jsdelivr.net/gh/wsyu2024hy/xinsheng-assistant@main/index.html',
+  'https://testingcf.jsdelivr.net/gh/wsyu2024hy/xinsheng-assistant@main/index.html'
+];
+async function loadPage() {
+  for (const url of sources) {
+    try {
+      const res = await fetch(url, {mode:'cors'});
+      if (res.ok) {
+        const buf = await res.arrayBuffer();
+        const html = new TextDecoder('utf-8').decode(buf);
+        document.open();
+        document.write(html);
+        document.close();
+        return;
+      }
+    } catch(e) { console.log(url, 'failed:', e.message); }
+  }
+  document.querySelector('.loader').innerHTML =
+    '<p style="color:#e74c3c">⚠️ 所有线路暂时无法访问</p>' +
+    '<p style="font-size:12px;color:#999;margin-top:8px">请稍后重试，或直接访问<br><a href="https://wsyu2024hy.github.io/xinsheng-assistant/">GitHub 主站</a></p>';
+}
+loadPage();
+</script>
+</body></html>
