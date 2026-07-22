@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新生助手</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#667eea,#764ba2);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff}.c{text-align:center;padding:20px}.s{width:40px;height:40px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite;margin:0 auto 16px}@keyframes r{to{transform:rotate(360deg)}}h2{font-size:17px;margin-bottom:6px}p{font-size:13px;opacity:.8}.e{margin-top:14px;font-size:12px;color:#ffcccc;display:none}a{color:#fff;background:rgba(255,255,255,.2);padding:8px 18px;border-radius:20px;text-decoration:none;font-size:12px;display:inline-block;margin-top:12px}</style>
+</head><body>
+<div class="c" id="m"><div class="s"></div><h2>武昌首义学院2026新生助手</h2><p>加载中...</p><div class="e" id="err"></div></div>
+<script>
+var u=["https://wsyu2024hy.github.io/xinsheng-assistant/index.html","https://raw.githubusercontent.com/wsyu2024hy/xinsheng-assistant/main/index.html"];
+var i=0;
+function t(){if(i>=u.length){document.getElementById("err").style.display="block";document.getElementById("err").innerHTML="网络不太给力，请稍后重试<br><a href=\"javascript:t()\">重新加载</a>";return}
+var x=new XMLHttpRequest();x.open("GET",u[i],true);x.responseType="arraybuffer";x.timeout=12000;
+x.onload=function(){if(x.status>=200&&x.status<300){var h=new TextDecoder("utf-8").decode(x.response);document.open();document.write(h);document.close()}else{i++;t()}};
+x.onerror=function(){i++;t()};x.ontimeout=function(){i++;t()};x.send()}
+t();
+</script></body></html>
